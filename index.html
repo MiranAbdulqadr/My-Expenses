@@ -321,6 +321,7 @@
     .history-item {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 8px 0;
       font-size: 14px;
       border-bottom: 1px solid #f5f5f5;
@@ -328,6 +329,28 @@
 
     .history-item:last-child {
       border-bottom: none;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: auto;
+      padding: 4px 8px;
+      background: transparent;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+
+    .icon-btn:hover {
+      background: #f5f5f5;
+      color: #222;
     }
   </style>
 </head>
@@ -439,9 +462,12 @@
     };
 
     // Delete expense
-    const deleteExpense = (id) => {
+    window.deleteExpense = (id) => {
+      console.log('Delete clicked for ID:', id);
       if (confirm('Delete this expense?')) {
-        expenses = expenses.filter(exp => exp.id !== id);
+        const filtered = expenses.filter(exp => String(exp.id) !== String(id));
+        expenses.length = 0;
+        expenses.push(...filtered);
         saveExpenses();
         renderExpenses();
         updateTotal();
@@ -465,9 +491,10 @@
             <div>
               <div class="expense-desc">${exp.description}</div>
             </div>
-            <div style="display: flex; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 4px;">
               <div class="expense-amount">${fmt(exp.amount)} IQD</div>
-              <button class="delete-btn" onclick="deleteExpense(${exp.id})">×</button>
+              <button class="delete-btn" onclick="editExpense('${exp.id}')" title="Edit">✎</button>
+              <button class="delete-btn" onclick="deleteExpense('${exp.id}')" title="Delete">×</button>
             </div>
           </div>
         `).join('')}
@@ -543,7 +570,11 @@
                       ${day.items.map(item => `
                         <div class="history-item">
                           <div>${item.description}</div>
-                          <div>${fmt(item.amount)} IQD</div>
+                          <div class="history-actions">
+                            <span style="margin-right: 12px; font-weight: 600;">${fmt(item.amount)} IQD</span>
+                            <button class="icon-btn" onclick="editExpense(${item.id})" title="Edit">✎</button>
+                            <button class="icon-btn" onclick="deleteExpenseFromHistory(${item.id})" title="Delete">×</button>
+                          </div>
                         </div>
                       `).join('')}
                     </div>
@@ -559,9 +590,65 @@
     };
 
     // Toggle month details
-    const toggleDetails = (id) => {
+    window.toggleDetails = (id) => {
       const details = document.getElementById(id);
       details.classList.toggle('active');
+    };
+
+    // Edit expense
+    window.editExpense = (id) => {
+      console.log('Edit clicked for ID:', id);
+      const expense = expenses.find(exp => String(exp.id) === String(id));
+      if (!expense) {
+        console.log('Expense not found');
+        return;
+      }
+
+      const newAmount = prompt('Enter new amount:', expense.amount);
+      if (newAmount === null) return;
+
+      const newDescription = prompt('Enter new description:', expense.description);
+      if (newDescription === null) return;
+
+      const amount = parseInt(newAmount);
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid amount');
+        return;
+      }
+
+      const description = newDescription.trim();
+      if (!description) {
+        alert('Please enter a description');
+        return;
+      }
+
+      expense.amount = amount;
+      expense.description = description;
+      saveExpenses();
+      renderExpenses();
+      updateTotal();
+      
+      // Only refresh history if modal is open
+      if (historyModal.classList.contains('active')) {
+        showHistory();
+      }
+    };
+
+    // Delete expense from history
+    window.deleteExpenseFromHistory = (id) => {
+      if (confirm('Delete this expense?')) {
+        const filtered = expenses.filter(exp => String(exp.id) !== String(id));
+        expenses.length = 0;
+        expenses.push(...filtered);
+        saveExpenses();
+        renderExpenses();
+        updateTotal();
+        
+        // Only refresh history if modal is open
+        if (historyModal.classList.contains('active')) {
+          showHistory();
+        }
+      }
     };
 
     // Event listeners
