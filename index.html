@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fafafa;
+      color: #222;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 40px auto;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .date {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    .total {
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      margin-bottom: 32px;
+      border: 1px solid #e5e5e5;
+    }
+
+    .total-label {
+      font-size: 13px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .total-amount {
+      font-size: 32px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .form {
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      margin-bottom: 32px;
+      border: 1px solid #e5e5e5;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #222;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #000;
+    }
+
+    .button-secondary {
+      background: #fff;
+      color: #222;
+      border: 1px solid #ddd;
+      margin-top: 16px;
+    }
+
+    .button-secondary:hover {
+      background: #f5f5f5;
+    }
+
+    .expenses {
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e5e5e5;
+      overflow: hidden;
+    }
+
+    .expenses-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e5e5;
+      font-size: 13px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .expense-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f5f5f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .expense-item:last-child {
+      border-bottom: none;
+    }
+
+    .expense-item:hover {
+      background: #fafafa;
+    }
+
+    .expense-desc {
+      font-size: 15px;
+      color: #222;
+      font-weight: 500;
+    }
+
+    .expense-amount {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .delete-btn {
+      width: auto;
+      padding: 6px 12px;
+      background: transparent;
+      color: #aaa;
+      border: none;
+      font-size: 18px;
+      margin-left: 12px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .delete-btn:hover {
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal.active {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 60px;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e5e5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      width: auto;
+      padding: 8px;
+      background: transparent;
+      color: #aaa;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .close-btn:hover {
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .month-group {
+      margin-bottom: 32px;
+    }
+
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 2px solid #222;
+    }
+
+    .month-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .month-total {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .details-btn {
+      width: auto;
+      padding: 6px 16px;
+      background: #fff;
+      color: #222;
+      border: 1px solid #ddd;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-left: 16px;
+    }
+
+    .details-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .month-details {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .month-details.active {
+      display: block;
+    }
+
+    .day-group {
+      margin-bottom: 16px;
+      padding-left: 12px;
+    }
+
+    .day-header {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Expenses</h1>
+    <div class="date" id="today"></div>
+
+    <div class="total">
+      <div class="total-label">Today's Total</div>
+      <div class="total-amount" id="totalAmount">0 IQD</div>
+    </div>
+
+    <div class="form">
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" id="amount" placeholder="0" min="0" step="1">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="description" placeholder="What did you spend on?"></textarea>
+      </div>
+      <button id="addBtn">Add Expense</button>
+      <button class="button-secondary" id="historyBtn">View History</button>
+    </div>
+
+    <div class="expenses" id="expensesList">
+      <div class="empty">No expenses today</div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal" id="historyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">History</div>
+        <button class="close-btn" id="closeBtn">×</button>
+      </div>
+      <div class="modal-body" id="historyContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Get elements
+    const amountInput = document.getElementById('amount');
+    const descriptionInput = document.getElementById('description');
+    const addBtn = document.getElementById('addBtn');
+    const totalAmount = document.getElementById('totalAmount');
+    const expensesList = document.getElementById('expensesList');
+    const todayEl = document.getElementById('today');
+    const historyBtn = document.getElementById('historyBtn');
+    const historyModal = document.getElementById('historyModal');
+    const closeBtn = document.getElementById('closeBtn');
+    const historyContent = document.getElementById('historyContent');
+
+    // Load expenses from localStorage
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+    // Format number with commas
+    const fmt = (num) => {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    };
+
+    // Get today's date string
+    const getTodayString = () => {
+      const today = new Date();
+      return today.toISOString().split('T')[0];
+    };
+
+    // Display today's date
+    const displayDate = () => {
+      const today = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      todayEl.textContent = today.toLocaleDateString('en-US', options);
+    };
+
+    // Save expenses to localStorage
+    const saveExpenses = () => {
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+    };
+
+    // Add expense
+    const addExpense = () => {
+      const amount = parseInt(amountInput.value);
+      const description = descriptionInput.value.trim();
+
+      if (!amount || amount <= 0 || !description) {
+        alert('Please enter a valid amount and description');
+        return;
+      }
+
+      const expense = {
+        id: Date.now(),
+        amount: amount,
+        description: description,
+        date: getTodayString(),
+        timestamp: new Date().toISOString()
+      };
+
+      expenses.unshift(expense);
+      saveExpenses();
+      
+      amountInput.value = '';
+      descriptionInput.value = '';
+      amountInput.focus();
+      
+      renderExpenses();
+      updateTotal();
+    };
+
+    // Delete expense
+    const deleteExpense = (id) => {
+      if (confirm('Delete this expense?')) {
+        expenses = expenses.filter(exp => exp.id !== id);
+        saveExpenses();
+        renderExpenses();
+        updateTotal();
+      }
+    };
+
+    // Render expenses
+    const renderExpenses = () => {
+      const today = getTodayString();
+      const todayExpenses = expenses.filter(exp => exp.date === today);
+
+      if (todayExpenses.length === 0) {
+        expensesList.innerHTML = '<div class="empty">No expenses today</div>';
+        return;
+      }
+
+      expensesList.innerHTML = `
+        <div class="expenses-header">Today's Expenses</div>
+        ${todayExpenses.map(exp => `
+          <div class="expense-item">
+            <div>
+              <div class="expense-desc">${exp.description}</div>
+            </div>
+            <div style="display: flex; align-items: center;">
+              <div class="expense-amount">${fmt(exp.amount)} IQD</div>
+              <button class="delete-btn" onclick="deleteExpense(${exp.id})">×</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    };
+
+    // Update total
+    const updateTotal = () => {
+      const today = getTodayString();
+      const todayExpenses = expenses.filter(exp => exp.date === today);
+      const total = todayExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+      totalAmount.textContent = `${fmt(total)} IQD`;
+    };
+
+    // Show history
+    const showHistory = () => {
+      // Group by month
+      const grouped = {};
+      
+      expenses.forEach(exp => {
+        const date = new Date(exp.date);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const monthName = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+        
+        if (!grouped[monthKey]) {
+          grouped[monthKey] = {
+            name: monthName,
+            total: 0,
+            days: {}
+          };
+        }
+        
+        grouped[monthKey].total += exp.amount;
+        
+        if (!grouped[monthKey].days[exp.date]) {
+          grouped[monthKey].days[exp.date] = {
+            date: new Date(exp.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+            total: 0,
+            items: []
+          };
+        }
+        
+        grouped[monthKey].days[exp.date].total += exp.amount;
+        grouped[monthKey].days[exp.date].items.push(exp);
+      });
+
+      // Sort months (newest first)
+      const sortedMonths = Object.keys(grouped).sort().reverse();
+
+      if (sortedMonths.length === 0) {
+        historyContent.innerHTML = '<div class="empty">No history yet</div>';
+      } else {
+        historyContent.innerHTML = sortedMonths.map((monthKey, index) => {
+          const month = grouped[monthKey];
+          const sortedDays = Object.keys(month.days).sort().reverse();
+          const detailsId = `details-${index}`;
+
+          return `
+            <div class="month-group">
+              <div class="month-header">
+                <div class="month-name">${month.name}</div>
+                <div style="display: flex; align-items: center;">
+                  <div class="month-total">${fmt(month.total)} IQD</div>
+                  <button class="details-btn" onclick="toggleDetails('${detailsId}')">Details</button>
+                </div>
+              </div>
+              <div id="${detailsId}" class="month-details">
+                ${sortedDays.map(dayKey => {
+                  const day = month.days[dayKey];
+                  return `
+                    <div class="day-group">
+                      <div class="day-header">${day.date} — ${fmt(day.total)} IQD</div>
+                      ${day.items.map(item => `
+                        <div class="history-item">
+                          <div>${item.description}</div>
+                          <div>${fmt(item.amount)} IQD</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      historyModal.classList.add('active');
+    };
+
+    // Toggle month details
+    const toggleDetails = (id) => {
+      const details = document.getElementById(id);
+      details.classList.toggle('active');
+    };
+
+    // Event listeners
+    addBtn.addEventListener('click', addExpense);
+    amountInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') descriptionInput.focus();
+    });
+    descriptionInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addExpense();
+      }
+    });
+    historyBtn.addEventListener('click', showHistory);
+    closeBtn.addEventListener('click', () => historyModal.classList.remove('active'));
+    historyModal.addEventListener('click', (e) => {
+      if (e.target === historyModal) historyModal.classList.remove('active');
+    });
+
+    // Initialize
+    // Add sample data for February if not already present
+    if (!expenses.some(exp => exp.id === 'sample-1')) {
+      const sampleExpenses = [
+        { id: 'sample-1', amount: 25000, description: 'Groceries', date: '2025-02-05', timestamp: '2025-02-05T10:30:00Z' },
+        { id: 'sample-2', amount: 12000, description: 'Coffee', date: '2025-02-05', timestamp: '2025-02-05T14:20:00Z' },
+        { id: 'sample-3', amount: 50000, description: 'Gas', date: '2025-02-08', timestamp: '2025-02-08T08:15:00Z' },
+        { id: 'sample-4', amount: 8000, description: 'Lunch', date: '2025-02-08', timestamp: '2025-02-08T13:00:00Z' },
+        { id: 'sample-5', amount: 35000, description: 'Restaurant dinner', date: '2025-02-12', timestamp: '2025-02-12T19:30:00Z' },
+        { id: 'sample-6', amount: 15000, description: 'Taxi', date: '2025-02-15', timestamp: '2025-02-15T09:00:00Z' },
+        { id: 'sample-7', amount: 20000, description: 'Pharmacy', date: '2025-02-15', timestamp: '2025-02-15T16:45:00Z' },
+        { id: 'sample-8', amount: 45000, description: 'Clothes', date: '2025-02-20', timestamp: '2025-02-20T11:30:00Z' },
+        { id: 'sample-9', amount: 10000, description: 'Snacks', date: '2025-02-22', timestamp: '2025-02-22T15:20:00Z' },
+        { id: 'sample-10', amount: 30000, description: 'Internet bill', date: '2025-02-25', timestamp: '2025-02-25T10:00:00Z' }
+      ];
+      expenses = [...sampleExpenses, ...expenses];
+      saveExpenses();
+    }
+    
+    displayDate();
+    renderExpenses();
+    updateTotal();
+  </script>
+</body>
+</html>
